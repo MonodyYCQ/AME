@@ -2,6 +2,11 @@
 Learning</h1>
 
 
+<p align="center">
+  <img src="picture/overview.png" alt="Overview of CLIP-based few-shot learning and AME" width="900">
+</p>
+
+
 ## Overview
 
 AME is designed for low-shot image classification, where only a few labeled samples are available for each class. The method leverages two complementary pretrained backbones:
@@ -21,6 +26,7 @@ To better exploit these complementary strengths, AME introduces:
 <p align="center">
   <img src="picture/method.png" alt="AME framework" width="900">
 </p>
+
 
 ### 1. Dual-branch feature extraction
 
@@ -42,9 +48,9 @@ For the DINO branch, AME first trains a wider teacher network and then transfers
 
 At inference, the final prediction is obtained by combining CLIP and DINO logits with a tunable fusion weight:
 
-\[
+$$
 \mathbf{s} = \lambda \mathbf{s}_{\text{CLIP}} + (1-\lambda)\mathbf{s}_{\text{DINOv2}}
-\]
+$$
 
 where `λ` controls the relative contribution of the semantic CLIP branch and the visual DINOv2 branch.
 
@@ -93,20 +99,21 @@ Typical few-shot settings include `1`, `2`, `4`, `8`, and `16` shots per class.
 
 On ImageNet-1K few-shot classification, AME achieves the following results reported in the paper:
 
-| Method | 1-shot | 2-shot | 4-shot | 8-shot | 16-shot |
-|---|---:|---:|---:|---:|---:|
-| CoOp | 57.15 | 57.81 | 59.99 | 61.56 | 62.95 |
-| CLIP-Adapter | 61.20 | 61.52 | 61.84 | 62.68 | 63.59 |
-| Tip-Adapter-F | 61.32 | 61.69 | 62.52 | 64.00 | 65.51 |
-| CaFo | 63.80 | 64.34 | 65.64 | 66.86 | 68.79 |
-| AMU-Tuning | 62.60 | 64.25 | 65.92 | 68.25 | 70.02 |
-| **AME** | 62.85 | **68.18** | **72.13** | **76.11** | **79.91** |
+| Method        | 1-shot |    2-shot |    4-shot |    8-shot |   16-shot |
+| ------------- | -----: | --------: | --------: | --------: | --------: |
+| CoOp          |  57.15 |     57.81 |     59.99 |     61.56 |     62.95 |
+| CLIP-Adapter  |  61.20 |     61.52 |     61.84 |     62.68 |     63.59 |
+| Tip-Adapter-F |  61.32 |     61.69 |     62.52 |     64.00 |     65.51 |
+| CaFo          |  63.80 |     64.34 |     65.64 |     66.86 |     68.79 |
+| AMU-Tuning    |  62.60 |     64.25 |     65.92 |     68.25 |     70.02 |
+| **AME**       |  62.85 | **68.18** | **72.13** | **76.11** | **79.91** |
 
 These results highlight that AME is especially effective in 4-shot, 8-shot, and 16-shot regimes, where complementary visual cues and distillation provide larger gains.
 
 <p align="center">
   <img src="picture/results.png" alt="Main experimental results" width="900">
 </p>
+
 
 ## Visualization
 
@@ -124,21 +131,22 @@ These tools help inspect how semantic and visual cues are combined during predic
   <img src="picture/gradcam.png" alt="Grad-CAM visualization" width="900">
 </p>
 
+
 ## Supported Datasets
 
-| Dataset | Classes | Default Shots |
-|---|---|---|
-| `aircraft` | 70 | 16 |
-| `caltech101` | 102 | 16 |
-| `dtd` | 47 | 16 |
-| `eurosat` | 10 | 16 |
-| `flowers102` | 102 | 16 |
-| `food101` | 101 | 1 |
-| `imagenet1k` | 1000 | 16 |
-| `oxfordpets` | 37 | 16 |
-| `stanfordcars` | 196 | 16 |
-| `sun397` | 397 | 16 |
-| `ucf101` | 101 | 16 |
+| Dataset        | Classes | Default Shots |
+| -------------- | ------- | ------------- |
+| `aircraft`     | 70      | 16            |
+| `caltech101`   | 102     | 16            |
+| `dtd`          | 47      | 16            |
+| `eurosat`      | 10      | 16            |
+| `flowers102`   | 102     | 16            |
+| `food101`      | 101     | 1             |
+| `imagenet1k`   | 1000    | 16            |
+| `oxfordpets`   | 37      | 16            |
+| `stanfordcars` | 196     | 16            |
+| `sun397`       | 397     | 16            |
+| `ucf101`       | 101     | 16            |
 
 ## Project Structure
 
@@ -231,27 +239,29 @@ The demo has two tabs:
   <img src="picture/train_vis.png" alt="Training Interface" width="900">
 </p>
 
+
 **Inference tab** — Upload a test image, adjust α, view predictions with probability bars and GradCAM attention maps from both CLIP and DINOv2.
 
 <p align="center">
   <img src="picture/inf_vis.png" alt="Inference Interface" width="900">
 </p>
 
+
 ## Train Arguments
 
-| Argument | Default | Description |
-|---|---|---|
-| `--dataset` | required | Dataset name |
-| `--shots` | per-dataset | Samples per class |
-| `--epochs` | 150 | Training epochs |
-| `--lr` | 0.0001 | Learning rate |
-| `--alpha` | 0.6 | CLIP weight for combination |
-| `--sweep_alpha` | false | Test all α from 0.0 to 1.0 |
-| `--device` | auto | `cuda` / `cuda:0` / `cpu` |
-| `--clip_model` | RN50 | `RN50` or `ViT-B/16` |
-| `--no_distill` | false | Skip knowledge distillation |
-| `--distill_T` | 5.0 | Distillation temperature |
-| `--kd_weight` | 0.5 | CE/KL balance inside KD loss |
+| Argument        | Default     | Description                  |
+| --------------- | ----------- | ---------------------------- |
+| `--dataset`     | required    | Dataset name                 |
+| `--shots`       | per-dataset | Samples per class            |
+| `--epochs`      | 150         | Training epochs              |
+| `--lr`          | 0.0001      | Learning rate                |
+| `--alpha`       | 0.6         | CLIP weight for combination  |
+| `--sweep_alpha` | false       | Test all α from 0.0 to 1.0   |
+| `--device`      | auto        | `cuda` / `cuda:0` / `cpu`    |
+| `--clip_model`  | RN50        | `RN50` or `ViT-B/16`         |
+| `--no_distill`  | false       | Skip knowledge distillation  |
+| `--distill_T`   | 5.0         | Distillation temperature     |
+| `--kd_weight`   | 0.5         | CE/KL balance inside KD loss |
 
 ## License
 
